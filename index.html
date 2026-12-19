@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A.R.I.A. — Interface 10 · Ricerca intelligente</title>
+<meta name="description" content="A.R.I.A. - Assistente per studio e notizie: cerca su GeoGebra, ANSA, Corriere, Repubblica, Treccani, Wikipedia">
+<style>
+:root{--bg:#050b19;--panel:rgba(13,27,51,.72);--line:rgba(116,190,255,.16);--cyan:#69e8ff;--blue:#5c8dff;--muted:#91a7c7;--text:#eaf5ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 42%,#102b50 0,#09152b 34%,#050b19 72%);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:linear-gradient(rgba(111,184,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(111,184,255,.07) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(transparent,black,transparent)}
+header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 4vw;border-bottom:1px solid var(--line);background:rgba(5,12,26,.42);backdrop-filter:blur(16px);position:relative;z-index:2}
+.brand{display:flex;align-items:center;gap:12px;letter-spacing:.18em;font-weight:750}
+.brandmark{width:38px;height:38px;border:1px solid #6beaff88;border-radius:14px;display:grid;place-items:center;color:var(--cyan);box-shadow:0 0 22px #38cfff33}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.24em;font-weight:500;margin-top:1px}
+.status{color:#8cebc8;font-size:12px;letter-spacing:.08em}
+.dot{display:inline-block;width:7px;height:7px;background:#67e7b6;border-radius:50%;margin-right:8px;box-shadow:0 0 10px #67e7b6}
+main{max-width:1450px;margin:auto;padding:28px 4vw 30px;display:grid;grid-template-columns:220px minmax(320px,1fr) 250px;gap:22px;min-height:calc(100vh - 76px)}
+.panel{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(18px);border-radius:22px;padding:20px;box-shadow:0 20px 60px #0003,inset 0 1px 0 #c6edff0b}
+.panel h3{margin:2px 0 18px;font-size:11px;letter-spacing:.18em;color:#9eb8d9;font-weight:650}
+.mode{width:100%;border:1px solid transparent;background:transparent;color:#a8bdd9;text-align:left;padding:13px 12px;border-radius:12px;margin:3px 0;cursor:pointer;display:flex;align-items:center;gap:11px;font:inherit;transition:.2s}
+.mode:hover,.mode.active{background:linear-gradient(110deg,#153f6788,#15345a55);border-color:#64dfff44;color:#effaff}
+.mode.active{box-shadow:inset 2px 0 var(--cyan)}
+.mode span:first-child{width:20px;text-align:center;color:var(--cyan)}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:580px;position:relative}
+.eyebrow{font-size:11px;letter-spacing:.3em;color:#86a8d1;margin-bottom:8px}
+h1{font-size:clamp(28px,4vw,44px);letter-spacing:.16em;margin:0;font-weight:650;text-align:center}
+.sub{color:#8ea8c9;font-size:13px;margin:10px 0 0;text-align:center}
+.orb-wrap{width:min(330px,68vw);aspect-ratio:1;display:grid;place-items:center;position:relative;margin:18px 0 12px}
+.orb-wrap:before,.orb-wrap:after{content:"";position:absolute;border:1px solid #67dfff2c;border-radius:50%;inset:5%;animation:spin 24s linear infinite}
+.orb-wrap:after{inset:0;border-style:dashed;opacity:.45;animation-duration:38s;animation-direction:reverse}
+.orb{width:65%;aspect-ratio:1;border-radius:50%;position:relative;background:radial-gradient(circle at 34% 28%,#e0ffff 0,#7deaff 5%,#278de9 24%,#124c9b 50%,#081a43 73%,#050d23 100%);box-shadow:0 0 35px #43caff88,0 0 90px #227dff55,inset -20px -20px 50px #020817;animation:float 4s ease-in-out infinite}
+.orb:before{content:"";position:absolute;inset:-15%;border-radius:50%;background:conic-gradient(from 20deg,transparent,#79f4ff88,transparent 30%,#477cff66,transparent 65%);filter:blur(12px);animation:spin 8s linear infinite}
+.orb:after{content:"";position:absolute;inset:18%;border-radius:50%;border:1px solid #d5ffff66;box-shadow:inset 0 0 35px #74eaff55,0 0 25px #77eaff55}
+.ring{position:absolute;inset:14%;border:1px solid #77dcff66;border-radius:50%;transform:rotateX(68deg) rotateZ(-20deg);box-shadow:0 0 22px #46bfff33;animation:spin 11s linear infinite}
+.ring.two{inset:8%;transform:rotateY(67deg) rotateZ(35deg);animation-duration:15s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-8px) scale(1.025)}}
+body.listening .orb{animation:pulse 1.1s ease-in-out infinite alternate}
+body.speaking .orb{animation:pulse .45s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.09);filter:brightness(1.25);box-shadow:0 0 55px #6af2ffbb,0 0 120px #398bff88}}
+.state{font-size:12px;color:var(--cyan);letter-spacing:.16em;text-transform:uppercase;margin-top:8px}
+.transcript{min-height:48px;max-width:520px;text-align:center;color:#a9bdd9;font-size:13px;margin:10px 0 18px}
+.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ctrl{border:1px solid #6cbbe955;background:linear-gradient(145deg,#153454dd,#0b1c35ee);color:#e5f5ff;border-radius:15px;padding:13px 17px;cursor:pointer;font:inherit;display:flex;align-items:center;gap:8px;transition:.2s}
+.ctrl:hover{border-color:#6beaffaa;background:#17416b}
+.ctrl.primary{background:linear-gradient(135deg,#1688c4,#4268df);border-color:#69dfff88;box-shadow:0 7px 25px #147bd944}
+.ctrl.end{color:#ffb5c0;border-color:#ff829533}
+.right .value{color:#e6f4ff;font-size:13px}
+.muted{color:var(--muted);font-size:12px}
+.voice{width:100%;margin-top:8px;background:#0b1c35;color:#dcecff;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.metric{padding:12px 0;border-bottom:1px solid var(--line)}
+.metric:last-child{border:0}
+.metric b{display:block;font-size:13px;font-weight:550;margin-top:4px}
+.chatbox{width:min(560px,100%);display:flex;gap:8px;margin-top:22px}
+.chatbox input{min-width:0;flex:1;background:rgba(5,17,35,.88);border:1px solid #6cbbe944;border-radius:12px;padding:13px;color:white;font:inherit;outline:none}
+.chatbox input:focus{border-color:var(--cyan)}
+.camera-stage{width:min(560px,100%);margin-top:16px;position:relative;border:1px solid #69dfff66;border-radius:18px;overflow:hidden;background:#030916;box-shadow:0 0 30px #218dff33;min-height:180px}
+#cameraPreview{display:block;width:100%;max-height:360px;aspect-ratio:16/9;object-fit:cover;transform:scaleX(-1)}
+.camera-tag{position:absolute;left:12px;top:12px;padding:5px 9px;border-radius:99px;background:#06152bd9;border:1px solid #69dfff66;color:#9ceeff;font-size:10px;letter-spacing:.1em}
+.search-hint{width:min(720px,100%);max-height:340px;overflow:auto;margin:14px 0 0;color:#dcecff;font-size:13px;text-align:left;padding:16px 18px;border:1px solid rgba(131,239,255,.2);border-radius:16px;background:rgba(8,24,46,.72);white-space:pre-wrap;line-height:1.65}
+.search-hint strong{color:var(--cyan)}
+.research-meta{color:#8faed0;font-size:11px;margin-top:12px;border-top:1px solid var(--line);padding-top:9px}
+@media(max-width:520px){.camera-stage{width:100%}#cameraPreview{max-height:260px}}
+footer{text-align:center;color:#617b9d;font-size:10px;letter-spacing:.08em;padding:0 15px 20px}
+button{touch-action:manipulation;pointer-events:auto}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #79eaff;outline-offset:3px}
+.chatbox .ctrl{min-width:88px;justify-content:center}
+.state{font-weight:650}
+.transcript{line-height:1.65}
+</style>
+<style>
+/* INTERFACE 08 — visual refinement + collegamenti */
+:root{--bg:#050817;--panel:rgba(13,25,48,.78);--line:rgba(125,190,255,.19);--cyan:#83efff;--blue:#7297ff;--muted:#9aafd0;--text:#f2f8ff}
+body{background:radial-gradient(ellipse at 50% 38%,rgba(35,91,157,.34) 0,transparent 36%),radial-gradient(ellipse at 8% 8%,rgba(35,91,157,.16),transparent 30%),radial-gradient(ellipse at 95% 85%,rgba(75,58,173,.14),transparent 32%),#050817}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;background:radial-gradient(circle at 50% 50%,transparent 25%,#02040d 100%)}
+header,main,footer{position:relative;z-index:1}
+header{height:82px;background:rgba(5,10,24,.66);border-bottom-color:rgba(137,201,255,.13)}
+.brandmark{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,rgba(87,204,255,.15),rgba(83,103,255,.08));box-shadow:0 0 28px rgba(56,190,255,.18),inset 0 1px 0 #ffffff22;font-size:21px}
+.status{padding:9px 13px;border:1px solid rgba(103,231,182,.18);border-radius:99px;background:rgba(46,156,120,.08)}
+main{max-width:1510px;padding-top:34px;gap:24px}
+.panel{border-radius:25px;padding:22px;background:linear-gradient(155deg,rgba(19,37,67,.83),rgba(8,17,36,.83));border-color:rgba(135,193,255,.17);box-shadow:0 24px 70px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.055)}
+.panel h3{color:#a9c5e8;letter-spacing:.2em}
+.mode{padding:14px;border-radius:14px;color:#b3c5df;transition:background .22s,border-color .22s,transform .22s}
+.mode:hover{transform:translateX(2px)}
+.mode.active{background:linear-gradient(105deg,rgba(42,128,190,.27),rgba(57,85,169,.13));border-color:rgba(111,225,255,.25);box-shadow:inset 3px 0 #83efff,0 8px 25px rgba(12,89,145,.09)}
+.center{min-height:620px;padding:28px 20px;border:1px solid rgba(128,192,255,.12);border-radius:30px;background:radial-gradient(ellipse at 50% 45%,rgba(32,74,129,.15),rgba(6,13,29,.12) 65%,transparent)}
+.eyebrow{padding:7px 12px;border:1px solid rgba(117,210,255,.16);border-radius:99px;background:rgba(47,126,180,.08);font-size:10px}
+h1{font-size:clamp(34px,4.4vw,52px);letter-spacing:.2em;text-shadow:0 0 32px rgba(101,206,255,.17)}
+.sub{font-size:14px;color:#a6bad8}
+.orb-wrap{width:min(350px,68vw);margin:14px 0 4px}
+.orb{background:radial-gradient(circle at 34% 27%,#f0ffff 0,#a5f5ff 4%,#56caff 13%,#277bdc 34%,#183b89 59%,#07142f 83%);box-shadow:0 0 42px rgba(67,202,255,.48),0 0 110px rgba(34,112,255,.27),inset -22px -25px 55px #020817}
+.state{padding:7px 14px;border:1px solid rgba(105,232,255,.2);border-radius:99px;background:rgba(25,107,151,.1);font-size:10px}
+.transcript{min-height:54px;max-width:560px;padding:12px 17px;border:1px solid rgba(134,184,235,.12);border-radius:16px;background:rgba(9,20,40,.45);color:#c0d0e7}
+.controls{gap:10px}
+.ctrl{border-radius:14px;padding:12px 16px;background:linear-gradient(145deg,rgba(25,54,88,.95),rgba(10,25,49,.95));border-color:rgba(122,190,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
+.ctrl:hover{transform:translateY(-1px);box-shadow:0 9px 24px rgba(24,118,180,.16)}
+.ctrl.primary{background:linear-gradient(120deg,#168ebd,#526be5 90%);border-color:rgba(147,232,255,.55);box-shadow:0 8px 28px rgba(36,117,220,.25),inset 0 1px 0 rgba(255,255,255,.22)}
+.chatbox{margin-top:20px}
+.chatbox input{border-radius:14px;background:rgba(4,12,27,.8);border-color:rgba(124,190,255,.2);padding:14px 16px}
+.camera-stage{border-radius:20px;border-color:rgba(126,218,255,.36);box-shadow:0 16px 45px rgba(0,0,0,.25),0 0 32px rgba(33,141,255,.12)}
+.camera-tag{backdrop-filter:blur(12px)}
+.voice{background:rgba(5,15,32,.8);border-color:rgba(124,190,255,.22)}
+.metric{border-bottom-color:rgba(124,190,255,.12)}
+button,select,input{font-family:inherit}
+button:active{transform:translateY(1px)}
+@media(max-width:900px){main{padding-top:18px}.center{grid-row:1;min-height:0;padding:24px 16px}.panel{border-radius:20px}.left,.right{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){header{height:70px;padding:0 15px}.brand{font-size:13px;letter-spacing:.13em}.brand small{font-size:7px;letter-spacing:.15em}.brandmark{width:36px;height:36px}.status{font-size:8px;padding:7px 9px}main{padding:14px 12px}.center{border-radius:22px;padding:22px 12px}.orb-wrap{width:230px}.controls{width:100%}.ctrl{justify-content:center;flex:1;min-width:0;padding:11px 9px;font-size:12px}.chatbox{gap:6px}.chatbox .ctrl{flex:0 0 auto;min-width:68px}.left,.right{grid-template-columns:1fr 1fr;padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
+.links{margin-top:18px;border-top:1px solid rgba(124,190,255,.12);padding-top:14px}
+.links h3{margin:0 0 10px !important}
+.link{display:flex;align-items:center;gap:10px;text-decoration:none;color:#cfe0f5;background:rgba(25,107,151,.08);border:1px solid rgba(124,190,255,.12);border-radius:12px;padding:10px 12px;margin:6px 0;font-size:13px;transition:.2s}
+.link:hover{background:rgba(25,107,151,.22);border-color:rgba(131,239,255,.35);color:#fff;transform:translateX(2px)}
+.link span{width:22px;text-align:center;font-size:15px}
+.link small{display:block;color:#8faed0;font-size:11px}
+.quick{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.quick button{border:1px solid rgba(131,239,255,.25);background:rgba(25,107,151,.12);color:#cfeeff;border-radius:99px;padding:8px 12px;font-size:12px;cursor:pointer}
+.quick button:hover{background:rgba(25,107,151,.3)}
+.history{width:min(560px,100%);max-height:180px;overflow:auto;margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.msg{padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.5;max-width:92%;white-space:pre-wrap}
+.msg.you{align-self:flex-end;background:linear-gradient(120deg,#168ebd,#526be5);color:#fff}
+.msg.aria{align-self:flex-start;background:rgba(9,20,40,.75);border:1px solid rgba(134,184,235,.18);color:#d6e4f5}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><div class="brandmark">✧</div><div>A.R.I.A.<small>ADAPTIVE RESPONSIVE INTELLIGENCE ASSISTANT</small></div></div>
+<div class="status"><span class="dot"></span>SISTEMA ATTIVO · PROTOTIPO</div>
+</header>
+<main>
+<aside class="panel left">
+<h3>MODALITÀ OPERATIVE</h3>
+<button class="mode active" data-mode="Conversazione"><span>◉</span>Conversazione</button>
+<button class="mode" data-mode="Analisi"><span>⌁</span>Analisi</button>
+<button class="mode" data-mode="Visione"><span>◎</span>Visione</button>
+<button class="mode" data-mode="Apprendimento"><span>◇</span>Apprendimento</button>
+<div class="links">
+<h3>📚 STUDIO</h3>
+<a class="link" href="https://www.geogebra.org" target="_blank" rel="noopener"><span>📐</span><div>GeoGebra<small>Matematica, grafici, geometria</small></div></a>
+<a class="link" href="https://www.desmos.com/calculator?lang=it" target="_blank" rel="noopener"><span>📈</span><div>Desmos<small>Calcolatrice grafica</small></div></a>
+<a class="link" href="https://www.wolframalpha.com" target="_blank" rel="noopener"><span>🧮</span><div>WolframAlpha<small>Calcoli, equazioni</small></div></a>
+<a class="link" href="https://www.treccani.it" target="_blank" rel="noopener"><span>📖</span><div>Treccani<small>Enciclopedia, dizionario</small></div></a>
+<a class="link" href="https://it.wikipedia.org" target="_blank" rel="noopener"><span>🌐</span><div>Wikipedia<small>Enciclopedia libera</small></div></a>
+<a class="link" href="https://it.khanacademy.org" target="_blank" rel="noopener"><span>🎓</span><div>Khan Academy<small>Lezioni gratis</small></div></a>
+<a class="link" href="https://scholar.google.it" target="_blank" rel="noopener"><span>🔍</span><div>Google Scholar<small>Ricerche e articoli</small></div></a>
+<a class="link" href="https://translate.google.it" target="_blank" rel="noopener"><span>🌍</span><div>Google Traduttore<small>Traduzioni</small></div></a>
+<a class="link" href="https://www.skuola.net" target="_blank" rel="noopener"><span>✏️</span><div>Skuola.net<small>Appunti, riassunti</small></div></a>
+</div>
+</aside>
+<section class="center">
+<div class="eyebrow">INTERFACCIA 10 · RICERCA INTELLIGENTE</div>
+<h1>A.R.I.A.</h1>
+<p class="sub">La tua assistente digitale. Parla, chiedi, esplora.</p>
+<div class="orb-wrap"><div class="ring"></div><div class="ring two"></div><div class="orb"></div></div>
+<div class="state" id="state">PRONTA</div>
+<div class="transcript" id="transcript">Ciao! Sono Ària Scegli una modalità oppure scrivimi qualcosa.</div>
+<div class="controls">
+<button class="ctrl primary" id="mic" type="button">🎙️ Parla</button>
+<button class="ctrl" id="camera" type="button">◉ Attiva videocamera</button>
+<button class="ctrl" id="stop" type="button">■ Ferma voce</button>
+</div>
+<div class="camera-stage" id="cameraStage" hidden>
+<video id="cameraPreview" autoplay playsinline muted></video>
+<span class="camera-tag">ANTEPRIMA SPECCHIATA · SOLO SUL DISPOSITIVO</span>
+</div>
+<div id="searchResult" class="search-hint" hidden aria-live="polite"></div>
+<div class="quick">
+<button type="button" data-q="cerca su geogebra parabola">📐 GeoGebra: parabola</button>
+<button type="button" data-q="cerca su ansa notizie di oggi">📰 ANSA: oggi</button>
+<button type="button" data-q="cerca su treccani fotosintesi">📖 Treccani: fotosintesi</button>
+<button type="button" data-q="cerca su corriere calcio">⚽ Corriere: calcio</button>
+<button type="button" data-q="cerca su repubblica elezioni">🗳️ Repubblica: elezioni</button>
+</div>
+<form class="chatbox" id="chat">
+<input id="message" autocomplete="off" placeholder="Scrivi un messaggio ad A.R.I.A.…">
+<button class="ctrl primary" id="send" type="submit">Invia ↗</button>
+</form>
+<div class="history" id="history"></div>
+</section>
+<aside class="panel right">
+<h3>STATO DEL SISTEMA</h3>
+<div class="metric"><span class="muted">Nucleo</span><b class="value">Online</b></div>
+<div class="metric"><span class="muted">Modalità attiva</span><b class="value" id="modeLabel">Conversazione</b></div>
+<div class="metric"><span class="muted">Ingresso audio</span><b class="value" id="audioLabel">In attesa</b></div>
+<div class="metric"><span class="muted">Voce</span>
+<select class="voice" id="voice"><option value="">Voce predefinita</option></select>
+</div>
+<div class="links">
+<h3>📰 NOTIZIE</h3>
+<a class="link" href="https://www.ansa.it" target="_blank" rel="noopener"><span>📰</span><div>ANSA<small>Ultime notizie Italia e mondo</small></div></a>
+<a class="link" href="https://www.corriere.it" target="_blank" rel="noopener"><span>🗞️</span><div>Corriere della Sera<small>Notizie, cronaca, sport</small></div></a>
+<a class="link" href="https://www.repubblica.it" target="_blank" rel="noopener"><span>🗞️</span><div>la Repubblica<small>Notizie e approfondimenti</small></div></a>
+<a class="link" href="https://www.ilsole24ore.com" target="_blank" rel="noopener"><span>📊</span><div>Il Sole 24 Ore<small>Economia e finanza</small></div></a>
+<a class="link" href="https://www.lastampa.it" target="_blank" rel="noopener"><span>🗞️</span><div>La Stampa<small>Notizie e politica</small></div></a>
+<a class="link" href="https://www.ilpost.it" target="_blank" rel="noopener"><span>💡</span><div>Il Post<small>Spiegazioni chiare</small></div></a>
+<a class="link" href="https://www.rainews.it" target="_blank" rel="noopener"><span>📺</span><div>Rai News<small>TG e video</small></div></a>
+<a class="link" href="https://tg24.sky.it" target="_blank" rel="noopener"><span>📺</span><div>Sky TG24<small>Notizie in tempo reale</small></div></a>
+<a class="link" href="https://www.bbc.com/news" target="_blank" rel="noopener"><span>🌍</span><div>BBC News<small>Notizie in inglese</small></div></a>
+</div>
+<p class="muted" style="margin-top:18px">Ricerca web con sintesi AI: il server raccoglie più fonti e Ària presenta un riepilogo direttamente qui.</p>
+</aside>
+</main>
+<footer>A.R.I.A. INTERFACE 10 · ASSISTENTE PERSONALE · MICROFONO E CAMERA RICHIEDONO IL CONSENSO DEL BROWSER</footer>
+<script>
+const $=s=>document.querySelector(s);
+const state=$('#state'), transcript=$('#transcript');
+let currentMode='Conversazione', recognition=null, stream=null, speaking=false, listening=false, busy=false;
+let userName=''; try{ userName=localStorage.getItem('aria_name')||''; }catch(e){}
+function getSpeechRecognition(){ return window.SpeechRecognition||window.webkitSpeechRecognition||window.mozSpeechRecognition||window.msSpeechRecognition||null; }
+function getUserMediaCompat(opts){
+ if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) return navigator.mediaDevices.getUserMedia(opts);
+ const old=navigator.getUserMedia||navigator.webkitGetUserMedia||navigator.mozGetUserMedia||navigator.msGetUserMedia;
+ if(old) return new Promise((res,rej)=>old.call(navigator,opts,res,rej));
+ return Promise.reject(new Error('getUserMedia non disponibile'));
+}
+function isMobile(){ return /iPhone|iPad|Android/i.test(navigator.userAgent); }
+function cleanText(s){ return String(s||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim(); }
+function setState(s,cls=''){ state.textContent=s; document.body.classList.remove('listening','speaking'); if(cls) document.body.classList.add(cls); }
+function addMsg(who,text){
+ const h=$('#history'); if(!h) return;
+ const d=document.createElement('div'); d.className='msg '+(who==='you'?'you':'aria');
+ d.textContent=(who==='you'?'Tu: ':'Ària: ')+text;
+ h.appendChild(d); h.scrollTop=h.scrollHeight;
+}
+function pickItalianVoice(){
+ if(!('speechSynthesis' in window)) return null;
+ const voices=speechSynthesis.getVoices();
+ const selected=$('#voice').value;
+ if(selected){ const exact=voices.find(v=>v.name===selected); if(exact) return exact; }
+ const italian=voices.filter(v=>/^it(-|_)/i.test(v.lang));
+ const preferred=italian.find(v=>/neural|natural|premium|enhanced|google.*italian|elsa|cosimo/i.test(v.name));
+ return preferred || italian.find(v=>/it-it/i.test(v.lang)) || italian[0] || voices[0] || null;
+}
+function speak(text){
+ if(!('speechSynthesis' in window)){ transcript.textContent=text; setState('PRONTA'); return; }
+ try{ speechSynthesis.cancel(); }catch(e){}
+ const clean=String(text).replace(/\s+/g,' ').trim(); if(!clean) return;
+ const u=new SpeechSynthesisUtterance(clean);
+ u.lang='it-IT'; u.rate=0.91; u.pitch=1.04; u.volume=0.96;
+ const chosen=pickItalianVoice(); if(chosen){ u.voice=chosen; u.lang=chosen.lang||'it-IT'; }
+ u.onstart=()=>{ speaking=true; setState('ÀRIA STA PARLANDO','speaking'); };
+ u.onend=()=>{ speaking=false; setState(listening?'IN ASCOLTO':'PRONTA',listening?'listening':''); };
+ u.onerror=()=>{ speaking=false; setState(listening?'IN ASCOLTO':'PRONTA',listening?'listening':''); };
+ speechSynthesis.speak(u);
+}
+function renderResearch(data){
+ const area=$('#searchResult');
+ area.hidden=false; area.replaceChildren();
+ const heading=document.createElement('strong'); heading.textContent=data.title||'Risultato della ricerca';
+ const body=document.createElement('p'); body.style.margin='9px 0 0'; body.textContent=data.summary||'Ecco quello che ho trovato.';
+ const meta=document.createElement('div'); meta.className='research-meta';
+ const domains=(data.sources||[]).map(s=>s.domain).filter(Boolean);
+ meta.textContent=domains.length?'Fonti consultate: '+[...new Set(domains)].join(' · '):'Ricerca completata';
+ area.append(heading,body,meta);
+}
+function localAnswer(input){
+ const q=input.toLowerCase().trim();
+ const now=new Date();
+ const nameMatch=q.match(/mi chiamo\s+([a-zàèéìòù ]+)/);
+ if(nameMatch){ let n=nameMatch[1].trim().split(' ')[0]; n=n.charAt(0).toUpperCase()+n.slice(1); userName=n; try{ localStorage.setItem('aria_name',n); }catch(e){} return `Piacere ${n}! Ora mi ricordo di te.`; }
+ if(/come mi chiamo|chi sono/.test(q) && userName) return `Tu sei ${userName}, me l'hai detto tu!`;
+ const rules=[
+ [/^(ciao|salve|ehi|buongiorno|buonasera|buonanotte)\b/,`Ciao${userName?' '+userName:''}! Sono Ària. Dimmi cosa facciamo: "cerca su geogebra parabola" o "cerca su ansa notizie di oggi".`],
+ [/(come stai|come va|tutto bene)/,'Sto bene e sono pronta. Dimmi cosa facciamo.'],
+ [/(chi sei|presentati|cosa sei|chi è aria)/,'Sono A.R.I.A., la tua assistente digitale. Posso conversare, parlare, ascoltarti, mostrarti la videocamera e cercare su GeoGebra, ANSA, Corriere, Repubblica, Treccani e Wikipedia.'],
+ [/(cosa puoi fare|che cosa sai fare|come puoi aiutarmi|funzioni)/,'Posso spiegare, riassumere, tradurre, scrivere, organizzare, calcolare e cercare. Per cercare dimmi DOVE: "cerca su geogebra", "cerca su ansa", "cerca su treccani", "cerca su corriere", "cerca su repubblica".'],
+ [/(che ore sono|orario|ora attuale)/,`Sul tuo dispositivo sono le ${now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}.`],
+ [/(che giorno è|che data è|data di oggi|oggi)/,`Oggi è ${now.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`],
+ [/(grazie|ti ringrazio|gentile)/,'Volentieri! Andiamo avanti, cosa facciamo ora?'],
+ [/(arrivederci|a dopo|ci vediamo|ciao aria)/,'A presto! Quando torni, ripartiamo da qui.'],
+ [/(videocamera|camera)/,'Premi “Attiva videocamera” e ti mostro l’anteprima. Se la prima volta non parte, provo subito con impostazioni più semplici.'],
+ [/(microfono|non mi senti|ascoltami|voce non funziona)/,'Premi “Parla” e ti ascolto. Se il microfono non parte, scrivimi pure qui in chat, ti rispondo lo stesso.'],
+ [/(come funziona|come si usa|istruzioni|aiuto)/,'Scrivimi qui sotto oppure premi “Parla” per dettare. Per vederti, premi “Attiva videocamera”. Per cercare, scrivi "cerca su geogebra" o "cerca su ansa" + argomento.'],
+ [/(intelligenza artificiale|motore ai|modello ai|chatgpt)/,'Io cerco pagine web su GeoGebra, ANSA, Treccani e Wikipedia e te le sintetizzo in un testo unico qui dentro.'],
+ [/(studio|studiare|compiti|scuola)/,'Facciamolo insieme passo dopo passo. Mandami il testo o la domanda e partiamo dalle idee principali, poi facciamo schema e ripasso. Per matematica prova "cerca su geogebra".'],
+ [/(scrivere|email|messaggio|lettera)/,'Facciamolo. Dimmi a chi è destinato e che tono vuoi, oppure incolla la bozza e te la sistemo.'],
+ [/(traduci|traduzione)/,'Facciamolo. Scrivi la frase e dimmi in che lingua la vuoi.'],
+ [/(riassunto|riassumi|sintesi)/,'Facciamolo. Incolla il testo e te lo riduco alle idee principali + conclusione.'],
+ [/(meteo|tempo fuori)/,'Facciamo una ricerca: dimmi la città e ti cerco le previsioni su ANSA.'],
+ [/(pianifica|organizza|programma|agenda)/,'Facciamolo. Dimmi obiettivo e scadenze e ti faccio i passaggi in ordine.'],
+ [/(sicurezza|privacy|telecamera|registrazione)/,'L’anteprima della videocamera resta solo in questa pagina. Il browser ti chiede il permesso e puoi spegnerla quando vuoi. Il video non viene inviato a nessuno.'],
+ [/(geogebra)/,'GeoGebra è a sinistra ed è collegato. Scrivi "cerca su geogebra" + quello che devi studiare, ad esempio "cerca su geogebra parabola".'],
+ [/(ansa|notizie|giornale|giornali)/,'ANSA e i giornali sono a destra. Scrivi "cerca su ansa" + argomento, ad esempio "cerca su ansa notizie di oggi".'],
+ [/(corriere)/,'Corriere è a destra. Scrivi "cerca su corriere" + argomento, ad esempio "cerca su corriere calcio".'],
+ [/(repubblica)/,'Repubblica è a destra. Scrivi "cerca su repubblica" + argomento.'],
+ [/(treccani)/,'Treccani è a sinistra. Scrivi "cerca su treccani" + argomento, ad esempio "cerca su treccani fotosintesi".']
+ ];
+ for(const [pattern,answer] of rules){ if(pattern.test(q)) return answer; }
+ if(/[0-9]/.test(q)){
+  const expr=q.replace(/,/g,'.').replace(/moltiplicato per|moltiplicato|per/g,'*').replace(/diviso per|diviso/g,'/').replace(/più/g,'+').replace(/meno/g,'-');
+  const match=expr.match(/(-?\d+(?:\.\d+)?(?:\s*[+*/-]\s*-?\d+(?:\.\d+)?)+)/);
+  if(match && /^[\d\s.+*/-]+$/.test(match[1])){
+   try{ const result=Function('"use strict";return ('+match[1]+')')(); if(Number.isFinite(result)) return 'Il risultato è '+result+'.'; }catch(e){}
+  }
+ }
+ return 'Ok, facciamolo. Dimmi DOVE devo cercare: "cerca su geogebra" per studio, "cerca su ansa" per notizie, "cerca su treccani" per definizioni, "cerca su corriere" per cronaca. Oppure dimmi l’argomento e ci penso io.';
+}
+async function fetchTextViaProxy(url){
+ const proxies=[`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,`https://corsproxy.io/?url=${encodeURIComponent(url)}`];
+ for(const p of proxies){
+  try{ const r=await fetch(p); if(r.ok){ const t=await r.text(); if(t && t.length>200) return t; } }catch(e){}
+ }
+ return null;
+}
+async function fetchJSONViaProxy(url){
+ const txt=await fetchTextViaProxy(url); if(!txt) return null;
+ try{ return JSON.parse(txt); }catch(e){ return null; }
+}
+function parseRSS(xmlText){
+ try{
+  const parser=new DOMParser(); const xml=parser.parseFromString(xmlText,'text/xml');
+  return [...xml.querySelectorAll('item')].map(it=>({title:cleanText(it.querySelector('title')?.textContent),desc:cleanText(it.querySelector('description')?.textContent).slice(0,240),link:(it.querySelector('link')?.textContent||'').trim(),pub:it.querySelector('pubDate')?.textContent||''})).filter(x=>x.title);
+ }catch(e){ return []; }
+}
+function filterNews(items, topic){
+ const q=topic.toLowerCase().replace(/notizie|ansa|corriere|repubblica|giornale|di oggi|ultime|ultima/g,'').trim();
+ if(!q || q.length<3) return items.slice(0,3);
+ const words=q.split(/\s+/).filter(w=>w.length>3);
+ const found=items.filter(it=>{ const hay=(it.title+' '+it.desc).toLowerCase(); return words.some(w=>hay.includes(w)) || hay.includes(q); });
+ return (found.length?found:items).slice(0,3);
+}
+function formatNews(items, sourceName, topic){
+ if(!items.length) return null;
+ const list=items.map((it,i)=>`${i+1}. ${it.title}\n${it.desc}\nFonte: ${it.link}`).join('\n\n');
+ return {title:`${sourceName} - ${topic}`, summary:`Ultime notizie ${sourceName} su "${topic}":\n\n${list}\n\nVuoi che ti riassuma una di queste in parole semplici? Dimmi il numero.`, sources:[{domain:sourceName.toLowerCase()+'.it'}]};
+}
+async function searchNews(source, topic){
+ const feeds={
+  ansa:['https://www.ansa.it/sito/ansait_rss.xml','https://www.ansa.it/sito/ansait_cronaca_rss.xml','https://www.ansa.it/sito/ansait_mondo_rss.xml'],
+  corriere:['https://xml2.corriereobjects.it/rss/homepage.xml'],
+  repubblica:['https://www.repubblica.it/rss/homepage/rss2.0.xml'],
+  sole:['https://www.ilsole24ore.com/rss/italia.xml']
+ };
+ const urls=feeds[source]||feeds.ansa;
+ for(const url of urls){
+  const txt=await fetchTextViaProxy(url); if(!txt) continue;
+  const items=parseRSS(txt); if(!items.length) continue;
+  const out=formatNews(filterNews(items, topic), source.toUpperCase(), topic);
+  if(out) return out;
+ }
+ return null;
+}
+async function searchGeoGebra(topic){
+ const q=topic.replace(/geogebra/gi,'').trim()||topic;
+ try{
+  const api=`https://www.geogebra.org/api/search?query=${encodeURIComponent(q)}&limit=5`;
+  const j=await fetchJSONViaProxy(api);
+  const mats=j?.materials || j?.results || [];
+  if(mats.length){
+   const first=mats[0]; const title=first.title||q; const id=first.id||'';
+   const link=id?`https://www.geogebra.org/m/${id}`:`https://www.geogebra.org/search/${encodeURIComponent(q)}`;
+   return {title:'GeoGebra - '+title, summary:`Ho trovato su GeoGebra per "${q}":\n\n1. ${title}\nLink: ${link}\n\nAprilo e muovi i punti per vedere il grafico cambiare. Dimmi cosa non capisci e te lo spiego passo passo: definizione, formula, esempio.`, sources:[{domain:'geogebra.org'}]};
+  }
+ }catch(e){}
+ return {title:'GeoGebra - '+q, summary:`Su GeoGebra cerca "${q}" qui: https://www.geogebra.org/search/${encodeURIComponent(q)}\n\nDimmi l'argomento preciso, ad esempio "parabola", "teorema di Pitagora", "funzione", e ti spiego definizione + formula + esempio.`, sources:[{domain:'geogebra.org'}]};
+}
+async function searchTreccaniWiki(topic){
+ try{
+  const r=await fetch(`https://it.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`);
+  if(r.ok){ const j=await r.json(); if(j.extract) return {title:'Treccani / Wikipedia - '+(j.title||topic), summary:j.extract+`\n\nApprofondisci su Treccani: https://www.treccani.it/enciclopedia/${encodeURIComponent(topic.toLowerCase().replace(/\s+/g,'-'))}/`, sources:[{domain:'treccani.it'}]}; }
+ }catch(e){}
+ return null;
+}
+async function searchKhan(topic){
+ const q=topic.replace(/khan/gi,'').trim()||topic;
+ return {title:'Khan Academy - '+q, summary:`Su Khan Academy cerca "${q}" qui: https://it.khanacademy.org/search?page_search_query=${encodeURIComponent(q)}\n\nGuarda la lezione e poi dimmi cosa non hai capito, te la rispiego in parole semplici con un esempio.`, sources:[{domain:'khanacademy.org'}]};
+}
+async function doWebSearch(topic, mode){
+ const low=topic.toLowerCase();
+ const cleanTopic=topic.replace(/geogebra|ansa|corriere|repubblica|treccani|khan/gi,'').trim()||topic;
+ if(mode==='geogebra' || low.includes('geogebra')){ const g=await searchGeoGebra(cleanTopic); if(g) return g; }
+ if(mode==='ansa' || low.includes('ansa')){ const a=await searchNews('ansa', cleanTopic); if(a) return a; }
+ if(mode==='corriere' || low.includes('corriere')){ const c=await searchNews('corriere', cleanTopic); if(c) return c; }
+ if(mode==='repubblica' || low.includes('repubblica')){ const rp=await searchNews('repubblica', cleanTopic); if(rp) return rp; }
+ if(mode==='treccani' || low.includes('treccani')){ const t=await searchTreccaniWiki(cleanTopic); if(t) return t; }
+ if(mode==='khan' || low.includes('khan')){ const k=await searchKhan(cleanTopic); if(k) return k; }
+ try{
+  const res=await fetch('/api/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:topic})});
+  if(res.ok){ const d=await res.json(); if(d.summary) return d; }
+ }catch(e){}
+ const isNews=/oggi|ultim|guerra|calcio|elezioni|governo|morto|incidente|borsa|meteo|partita|notizie|serie a|juve|inter|milan|napoli|roma/.test(low);
+ if(isNews){
+  const a=await searchNews('ansa', cleanTopic); if(a) return a;
+  const c=await searchNews('corriere', cleanTopic); if(c) return c;
+  const rp=await searchNews('repubblica', cleanTopic); if(rp) return rp;
+ }
+ const isStudy=/matematica|geometria|parabola|equazione|funzione|triangolo|fisica|chimica|teorema|pitagora|derivat|integral|logaritm|fotosintesi|cellula|dna|storia|geografia|italiano|latino|inglese/.test(low);
+ if(isStudy){
+  const g=await searchGeoGebra(cleanTopic);
+  if(g && !/fotosintesi|cellula|dna|storia|italiano|latino/.test(low)) return g;
+  const t=await searchTreccaniWiki(cleanTopic); if(t) return t;
+  if(g) return g;
+ }
+ const t=await searchTreccaniWiki(cleanTopic); if(t) return t;
+ return {title:cleanTopic, summary:`Ho cercato "${cleanTopic}" su GeoGebra, ANSA, Corriere, Repubblica, Treccani e Wikipedia. Dimmi meglio: è una notizia o una spiegazione di studio? Se è notizia scrivi "cerca su ansa ${cleanTopic}", se è studio scrivi "cerca su geogebra ${cleanTopic}".`, sources:[]};
+}
+async function reply(input){
+ const query=input.trim();
+ if(!query || busy) return;
+ busy=true;
+ $('#searchResult').hidden=true;
+ try{
+  addMsg('you', query);
+  const siteMatch=query.match(/^(?:aria[, ]*)?(?:cerca(?:mi)?|cercami|trova(?:mi)?|fai una ricerca)\s+su\s+(geogebra|ansa|corriere|repubblica|treccani|khan)\s+(.+)$/i);
+  if(siteMatch){
+   const site=siteMatch[1].toLowerCase(); const topic=siteMatch[2].trim();
+   transcript.textContent=`Sto cercando su ${site} “${topic}”…`;
+   setState('RICERCA IN CORSO'); $('#searchResult').hidden=false; $('#searchResult').textContent=`Sto cercando su ${site}…`;
+   const data=await doWebSearch(topic, site);
+   renderResearch(data); transcript.textContent=data.summary; addMsg('aria', data.summary); speak(data.summary.slice(0,1100)); setState('RICERCA COMPLETATA'); busy=false; return;
+  }
+  const searchMatch=query.match(/^(?:aria[, ]*)?(?:cerca(?:mi)?|cercami|fai una ricerca(?: su google)?|trova(?:mi)?|ricerca su)\s+(.+)$/i);
+  if(searchMatch){
+   const topic=searchMatch[1].trim();
+   transcript.textContent=`Sto cercando “${topic}” su GeoGebra, ANSA, Treccani e Wikipedia.`;
+   setState('RICERCA IN CORSO'); $('#searchResult').hidden=false; $('#searchResult').textContent='Ària sta cercando su GeoGebra, ANSA, Treccani e Wikipedia…';
+   const data=await doWebSearch(topic);
+   renderResearch(data); transcript.textContent=data.summary; addMsg('aria', data.summary); speak(data.summary.slice(0,1100)); setState('RICERCA COMPLETATA'); busy=false; return;
+  }
+  const answer=localAnswer(query);
+  transcript.textContent=answer; addMsg('aria', answer); speak(answer);
+ }catch(e){
+  transcript.textContent='Ho avuto un intoppo, riprovo: dimmi di nuovo cosa vuoi cercare, ad esempio "cerca su ansa notizie di oggi".';
+  setState('PRONTA');
+ }
+ busy=false;
+}
+function sendMessage(){
+ const field=$('#message');const value=field.value.trim();
+ if(!value){field.focus();transcript.textContent='Scrivi un messaggio e premi Invia, partiamo da lì.';return;}
+ transcript.textContent='Tu: '+value;field.value='';setState('ELABORAZIONE');
+ window.setTimeout(()=>reply(value),220);
+}
+$('#chat').addEventListener('submit',e=>{e.preventDefault();sendMessage();});
+$('#send').addEventListener('click',e=>{e.preventDefault();sendMessage();});
+document.querySelectorAll('.quick button').forEach(b=>{ b.addEventListener('click',()=>{ $('#message').value=b.dataset.q; sendMessage(); }); });
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');currentMode=b.dataset.mode;
+ $('#modeLabel').textContent=currentMode;
+ transcript.textContent='Modalità '+currentMode+' attivata. Dimmi cosa facciamo.';
+ setState('MODALITÀ '+currentMode.toUpperCase());
+}));
+$('#stop').addEventListener('click',()=>{
+ if(recognition)try{recognition.stop();}catch(e){}
+ if('speechSynthesis'in window)speechSynthesis.cancel();
+ speaking=false;listening=false;busy=false;setState('PRONTA');$('#audioLabel').textContent='In attesa';
+ $('#mic').textContent='🎙️ Parla';transcript.textContent='Fermato. Dimmi pure cosa facciamo.';
+});
+$('#mic').addEventListener('click',()=>{
+ const SR=getSpeechRecognition();
+ if(!SR){ const field=$('#message'); field.focus(); transcript.textContent=isMobile() ? 'Detta dalla tastiera: tocca la casella, poi il microfono sulla tastiera del telefono, parla e premi Invia.' : 'Detta dalla tastiera: clicca la casella, premi il microfono della tastiera (Win+H su Windows, o dettatura Mac) e parla.'; setState('DETTATURA TASTIERA'); return; }
+ if(recognition){try{recognition.stop();}catch(e){} return;}
+ recognition=new SR();recognition.lang='it-IT';recognition.interimResults=true;recognition.continuous=true;
+ recognition.onstart=()=>{ listening=true;setState('IN ASCOLTO','listening'); $('#audioLabel').textContent='Microfono attivo'; $('#mic').textContent='🎙️ Stop ascolto'; transcript.textContent='Ti ascolto… puoi parlare anche con la videocamera attiva.'; };
+ recognition.onresult=e=>{ let finalText=''; for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;} if(finalText.trim()){transcript.textContent='Tu: '+finalText.trim();reply(finalText.trim());} };
+ recognition.onerror=e=>{ transcript.textContent='Il microfono ha avuto un intoppo ('+e.error+'). Premi di nuovo “Parla” per riprovare, oppure scrivimi in chat e ti rispondo lo stesso.'; setState('PRONTA'); };
+ recognition.onend=()=>{ recognition=null;listening=false;$('#mic').textContent='🎙️ Parla'; $('#audioLabel').textContent='In attesa'; if(state.textContent==='IN ASCOLTO')setState('PRONTA'); };
+ try{recognition.start();}catch(e){transcript.textContent='Riprovo: premi di nuovo “Parla”, oppure scrivimi in chat.';}
+});
+$('#camera').addEventListener('click',async()=>{
+ const video=$('#cameraPreview'),stage=$('#cameraStage'),button=$('#camera');
+ if(stream){ stream.getTracks().forEach(t=>t.stop());stream=null; video.pause();video.srcObject=null;stage.hidden=true; button.textContent='◉ Attiva videocamera'; transcript.textContent='Videocamera disattivata.';setState('PRONTA');return; }
+ try{
+  transcript.textContent='Apro la videocamera…';
+  const tries=[ {audio:false,video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}}}, {audio:false,video:{facingMode:'user'}}, {audio:false,video:true} ];
+  let lastErr=null;
+  for(const opts of tries){ try{ stream=await getUserMediaCompat(opts); lastErr=null; break; }catch(e){ lastErr=e; } }
+  if(!stream) throw lastErr||new Error('camera');
+  if('srcObject' in video) video.srcObject=stream; else video.src=window.URL.createObjectURL(stream);
+  stage.hidden=false;
+  await new Promise((resolve,reject)=>{ if(video.readyState>=2){resolve();return;} video.onloadedmetadata=()=>resolve(); video.onerror=()=>reject(new Error('Il flusso video non è leggibile.')); });
+  await video.play().catch(()=>{});
+  button.textContent='◉ Disattiva videocamera';
+  transcript.textContent='Videocamera attiva. Ti vedi in anteprima specchiata. Puoi premere “Parla” per usare anche il microfono.';
+  setState('VISIONE ATTIVA');
+  stream.getVideoTracks().forEach(track=>{ track.addEventListener('ended',()=>{ stream=null;stage.hidden=true;video.srcObject=null; button.textContent='◉ Attiva videocamera'; transcript.textContent='Videocamera interrotta. Premi di nuovo per riaprirla.'; setState('PRONTA'); }); });
+ }catch(e){
+  stream=null;stage.hidden=true;video.srcObject=null;
+  let message='Provo così: ';
+  if(e.name==='NotAllowedError'||e.name==='PermissionDeniedError')message+='consenti la fotocamera nelle impostazioni del sito e premi di nuovo.';
+  else if(e.name==='NotFoundError'||e.name==='DevicesNotFoundError')message+='collega una webcam o usa il telefono, poi premi di nuovo.';
+  else if(e.name==='NotReadableError'||e.name==='TrackStartError')message+='chiudi Zoom, Teams o altre app che la usano e premi di nuovo.';
+  else if(e.name==='OverconstrainedError')message+='provo con impostazioni più semplici: premi di nuovo.';
+  else message+='apri da https:// o da http://localhost:3000 e premi di nuovo “Attiva videocamera”.';
+  transcript.textContent=message+' ('+e.name+')';setState('PRONTA');
+ }
+});
+function loadVoices(){
+ const sel=$('#voice'),old=sel.value;
+ sel.innerHTML='<option value="">Voce italiana consigliata</option>';
+ if(!('speechSynthesis'in window)){transcript.textContent='Ti rispondo con il testo, la voce la attiviamo dopo.';return;}
+ const allVoices=speechSynthesis.getVoices();
+ const voices=allVoices.filter(v=>/^it(-|_)/i.test(v.lang));
+ const listToShow=voices.length?voices:allVoices;
+ listToShow.sort((a,b)=>{ const score=v=>(/neural|natural|premium|enhanced|google/i.test(v.name)?2:0)+(/it-it/i.test(v.lang)?1:0); return score(b)-score(a); });
+ listToShow.forEach(v=>{ const o=document.createElement('option'); o.value=v.name;o.textContent=v.name+' ('+v.lang+')'+(v.default?' · predefinita':''); sel.appendChild(o); });
+ if(listToShow.some(v=>v.name===old))sel.value=old;
+}
+if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+$('#voice').addEventListener('change',()=>{ transcript.textContent='Voce aggiornata. La uso dalla prossima risposta.'; });
+window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop());});
+</script>
+</body>
+</html>
